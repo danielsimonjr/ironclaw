@@ -3,18 +3,23 @@
 **Date**: 2026-02-17
 **Scope**: All source files under `src/` and `tests/`
 
+> **Status 2026-12-28:** counts re-measured against the code. Priorities 2, 3, 5
+> and 7 are complete; Priority 4 and the lower-priority tool items are mostly
+> complete; Priority 1 is partial; Priority 6 and the coverage-tooling gap
+> remain open.
+
 ## Executive Summary
 
-IronClaw has **1,056 unit test functions** across **180 tested files** (out of 247 total `.rs` files in `src/`), plus **53 integration tests** in 5 files under `tests/`. The safety, agent, and channel modules are well-tested. However, the **database layer** (5,757+ LOC, 90 async methods) has **zero tests**, representing the single largest coverage gap. Configuration parsing (1,515 LOC), history/analytics, and several built-in tools also lack tests.
+IronClaw has **2,196 unit test functions** across **209 tested files** (out of 247 total `.rs` files in `src/`), plus **186 integration tests** in 6 files under `tests/`. (Measured 2026-12-28: unit count = `#[test]` and `#[tokio::test]` attributes under `src/`.) The safety, agent, and channel modules are well-tested. The **database layer** remains the largest coverage gap: only `libsql_backend.rs` has unit tests (20); no database integration tests exist. `src/tools/builtin/routine.rs`, `src/workspace/repository.rs` and 13 CLI command files also lack tests.
 
 | Metric | Value |
 |--------|-------|
 | Total `.rs` files in `src/` | 247 |
-| Files with tests | 180 (73%) |
-| Files without tests | 67 (27%) |
-| Total unit test functions | ~1,056 |
-| Total integration test functions | 53 |
-| Total assertions | ~3,855 |
+| Files with tests | 209 (85%) |
+| Files without tests | 38 (15%) |
+| Total unit test functions | ~2,196 |
+| Total integration test functions | 186 |
+| Total assertions | ~4,818 |
 
 ## Current Coverage by Module
 
@@ -22,46 +27,50 @@ IronClaw has **1,056 unit test functions** across **180 tested files** (out of 2
 
 | Module | Files Tested | Test Count | Notes |
 |--------|-------------|------------|-------|
-| `safety` | 11/11 (100%) | 109 | Best coverage in the project — leak detection, redaction, policies all tested |
+| `safety` | 11/11 (100%) | 131 | Best coverage in the project — leak detection, redaction, policies all tested |
 | `agent` | 20/21 (95%) | 240 | Command queue (44 tests), session mgmt, routing, scheduling |
-| `channels` | 29/37 (78%) | 423 | WASM routing, web gateway, inline commands (73 tests), block streaming |
-| `tools` | 32/45 (71%) | 241 | Browser (39), MCP client, WASM hosting, extensions |
-| `media` | 9/12 (75%) | 137 | Large doc processing (32), Edge TTS (30), video metadata (20) |
+| `channels` | 35/37 (95%) | 477 | WASM routing, web gateway, inline commands (73 tests), block streaming |
+| `tools` | 40/45 (89%) | 357 | Browser (39), MCP client, WASM hosting, extensions |
+| `media` | 11/12 (92%) | 150 | Large doc processing (32), Edge TTS (30), video metadata (20) |
 | `skills` | 2/3 (67%) | 61 | Vulnerability scanner alone has 56 tests |
 
 ### Moderately Tested (B-tier)
 
 | Module | Files Tested | Test Count | Notes |
 |--------|-------------|------------|-------|
-| `llm` | 12/14 (86%) | 91 | Missing `provider.rs` trait and `mod.rs` |
+| `llm` | 13/14 (93%) | 101 | Missing `mod.rs` |
 | `hooks` | 6/7 (86%) | 63 | Missing `mod.rs` |
-| `extensions` | 6/7 (86%) | 59 | Missing `mod.rs` |
-| `workspace` | 8/9 (89%) | 48 | Missing `repository.rs` |
-| `sandbox` | 7/9 (78%) | 25 | Sparse per-file coverage |
+| `extensions` | 7/7 (100%) | 82 | Complete |
+| `workspace` | 8/9 (89%) | 60 | Missing `repository.rs` |
+| `sandbox` | 9/9 (100%) | 52 | Complete |
 | `pairing` | 2/3 (67%) | 27 | Missing `mod.rs` |
 
 ### Undertested (C-tier)
 
 | Module | Files Tested | Test Count | Notes |
 |--------|-------------|------------|-------|
-| `cli` | 7/23 (30%) | 63 | 16 command files untested |
+| `cli` | 10/23 (43%) | 88 | 13 command files untested |
 | `evaluation` | 2/3 (67%) | 5 | Minimal assertions |
-| `estimation` | 4/5 (80%) | 10 | Learner module untested |
-| `context` | 3/4 (75%) | 16 | State machine, manager untested |
+| `estimation` | 5/5 (100%) | 32 | Complete (learner included) |
+| `context` | 3/4 (75%) | 35 | Missing `mod.rs` |
 
-### Not Tested (D-tier)
+### Lowest Coverage (D-tier)
 
-| Module | Files | LOC | Notes |
-|--------|-------|-----|-------|
-| `db` | 0/4 | ~4,700 | **Critical**: trait (619), postgres (724), libsql (3,080), migrations |
-| `history` | 0/3 | ~2,000 | store.rs (1,767), analytics.rs (226), mod.rs |
-| `config` | 0/1 | 1,515 | 18 enum variants, 9 sub-configs, cascade logic |
+| Module | Files Tested | LOC | Notes |
+|--------|-------------|-----|-------|
+| `db` | 1/4 | ~4,700 | **Critical**: `libsql_backend.rs` has 20 unit tests; trait (mod.rs), postgres (724), migrations (625) untested |
+| `history` | 2/3 | ~2,000 | store.rs and analytics.rs tested; `mod.rs` untested |
+| `config` | 1/1 | 1,878 | 35 tests (7e34fdbb2) |
 
 ---
 
-## Priority 1: Database Layer (0% coverage, ~5,757 LOC)
+## Priority 1: Database Layer (partial: 20 unit tests in libsql_backend, no integration tests)
 
-**Risk**: The database layer is the persistence backbone of the entire system. 90 async methods across PostgreSQL and libSQL backends have zero tests. Bugs in type conversions, query logic, or feature parity between backends go completely undetected.
+> **Partial (7e34fdbb2):** 20 unit tests in `src/db/libsql_backend.rs` cover
+> timestamp, text and job-state helpers. Still open: row deserialization
+> helpers, RRF ranking (1b), integration tests (1c), feature-parity tests (1d).
+
+**Risk**: The database layer is the persistence backbone of the entire system. ~90 async methods across PostgreSQL and libSQL backends have almost no tests. Bugs in type conversions, query logic, or feature parity between backends can go undetected.
 
 ### What to test
 
@@ -76,7 +85,7 @@ IronClaw has **1,056 unit test functions** across **180 tested files** (out of 2
 The RRF algorithm merges FTS and vector search results. This is a non-trivial ranking algorithm where bugs silently return wrong results. Test with known document sets and verify ranking order.
 
 **1c. Integration tests using testcontainers**
-`testcontainers-modules` with PostgreSQL support is already in `Cargo.toml` dev-dependencies but is **never used**. Stand up a containerized PostgreSQL in tests to validate:
+`testcontainers-modules` with PostgreSQL support is **not** in `Cargo.toml` (checked 2026-12-28). Add it as a dev-dependency when database integration tests start. Stand up a containerized PostgreSQL in tests to validate:
 - CRUD round-trips for all major entity types (conversations, jobs, routines, settings)
 - Migration execution (V1–V9) on a fresh database
 - Constraint enforcement (unique keys, foreign keys)
@@ -93,7 +102,7 @@ Create a shared test suite that runs against both backends to catch divergences 
 
 ---
 
-## Priority 2: Configuration System (0% coverage, 1,515 LOC)
+## ~~Priority 2: Configuration System (0% coverage, 1,515 LOC)~~ (done, 7e34fdbb2: 35 tests in `src/config.rs`)
 
 **Risk**: Configuration drives the entire runtime. Incorrect defaults, broken parsing, or cascade priority bugs can cause silent misconfigurations.
 
@@ -130,7 +139,7 @@ LlmBackend::from_str("invalid") → Err(...)
 
 ---
 
-## Priority 3: Context State Machine (0% coverage on state.rs, manager.rs)
+## ~~Priority 3: Context State Machine (0% coverage on state.rs, manager.rs)~~ (done, 7e34fdbb2: 32 tests in `state.rs` and `manager.rs`)
 
 **Risk**: Job state transitions are the core workflow control. Invalid transitions can leave jobs in impossible states.
 
@@ -164,25 +173,27 @@ Invalid (should fail):
 
 ---
 
-## Priority 4: History & Analytics (0% coverage, ~2,000 LOC)
+## Priority 4: History & Analytics (partial: 37 tests)
+
+**4a and 4b are done (7e34fdbb2). 4c is still open.**
 
 **Risk**: Job/conversation history and estimation accuracy calculations contain floating-point arithmetic and aggregation logic that can silently produce wrong results.
 
 ### What to test
 
-**4a. Analytics calculations** (`src/history/analytics.rs`, 226 LOC)
+~~**4a. Analytics calculations** (`src/history/analytics.rs`, 226 LOC)~~ (done, 7e34fdbb2: 8 tests)
 - Success rate: 0 jobs → 0.0, 5/10 → 0.5, 0/10 → 0.0
 - Division-by-zero guards in cost_error_rate and time_error_rate
 - NULL aggregate handling (no completed jobs → avg_duration = 0.0)
 - Decimal-to-f64 conversion precision
 
-**4b. Estimation learner** (`src/estimation/learner.rs`)
+~~**4b. Estimation learner** (`src/estimation/learner.rs`)~~ (done, 7e34fdbb2: 19 tests)
 - Exponential moving average correctness: `new = old * (1 - α) + actual * α`
 - Zero-estimate guards (estimated_cost = 0 → ratio = 1.0)
 - Sample count incrementing
 - Confidence thresholds based on sample count
 
-**4c. Store round-trips** (requires database fixture)
+**4c. Store round-trips** (requires database fixture) — open; existing `store.rs` tests cover data-record construction only
 - Conversation message ordering (created_at ASC)
 - Pagination cursor edge cases (empty results, single message)
 - Settings upsert (ON CONFLICT)
@@ -192,7 +203,7 @@ Invalid (should fail):
 
 ---
 
-## Priority 5: Memory Tools (4 schema tests only, 1,162 LOC)
+## ~~Priority 5: Memory Tools (4 schema tests only, 1,162 LOC)~~ (done, 7e34fdbb2: 21 tests in `memory.rs`, plus `workspace/search.rs` tests)
 
 **Risk**: The memory tool system is security-critical — identity files (IDENTITY.md, SOUL.md, AGENTS.md, USER.md) must reject unauthorized writes. Currently only 4 schema validation tests exist; no execution logic is tested.
 
@@ -225,7 +236,7 @@ Two validation paths exist for blocking writes to protected files. Both must be 
 
 ---
 
-## Priority 6: Routine Tools (0 tests, 655 LOC)
+## Priority 6: Routine Tools (0 tests, 654 LOC) (open)
 
 ### What to test
 
@@ -240,7 +251,7 @@ Two validation paths exist for blocking writes to protected files. Both must be 
 
 ---
 
-## Priority 7: Channel Infrastructure
+## ~~Priority 7: Channel Infrastructure~~ (done, 75abc3b94 and 0e9b5d386)
 
 ### What to test
 
@@ -267,49 +278,51 @@ Two validation paths exist for blocking writes to protected files. Both must be 
 
 ## Lower Priority Items
 
-### CLI Commands (16/23 files untested)
+### CLI Commands (13/23 files untested) (open)
 Most CLI commands are thin wrappers around internal APIs. The underlying logic is tested through the modules they call. Testing CLI commands has lower ROI unless there's CLI-specific error handling or formatting logic.
 
-### Stub Tools (ecommerce, marketplace, restaurant, taskrabbit)
-These are placeholder implementations with TODO comments. Skip until real API integrations are added.
+### ~~Stub Tools (ecommerce, marketplace, restaurant, taskrabbit)~~ (done, 1ecb7adaf: tests added for all four)
+~~These are placeholder implementations with TODO comments. Skip until real API integrations are added.~~
 
-### Simple Built-in Tools (echo.rs, time.rs)
-Low LOC and low complexity. `time.rs` (135 LOC) has four operations worth testing (now, parse, diff, unknown). `echo.rs` (55 LOC) is trivially simple.
+### ~~Simple Built-in Tools (echo.rs, time.rs)~~ (done, 1ecb7adaf)
+~~Low LOC and low complexity. `time.rs` (135 LOC) has four operations worth testing (now, parse, diff, unknown). `echo.rs` (55 LOC) is trivially simple.~~
 
 ---
 
 ## Testing Infrastructure Gaps
 
-### 1. No Code Coverage Measurement
+### 1. No Code Coverage Measurement (open)
 There is no coverage tool configured (tarpaulin, llvm-cov, codecov). Adding coverage reporting to CI would provide ongoing visibility.
 
 **Recommendation**: Add `cargo-llvm-cov` to CI with a coverage threshold.
 
-### 2. Testcontainers Unused
-`testcontainers-modules` with PostgreSQL support is in `Cargo.toml` dev-dependencies but never used. This is the intended solution for database testing.
+### 2. Testcontainers Missing
+`testcontainers-modules` with PostgreSQL support is not in `Cargo.toml` (checked 2026-12-28). This is the intended solution for database testing.
 
-**Recommendation**: Create a shared test helper that spins up a containerized PostgreSQL for database integration tests.
+**Recommendation**: Add it as a dev-dependency, and create a shared test helper that spins up a containerized PostgreSQL for database integration tests.
 
 ### 3. No libSQL Integration Tests
-All 5 existing integration tests are PostgreSQL-only. The libSQL backend (3,080 LOC) has zero integration test coverage.
+The integration files that touch a database (`tests/user_journey_integration.rs`, `tests/workspace_integration.rs`) use PostgreSQL; `tests/` never mentions libSQL. The libSQL backend (3,080 LOC) has zero integration test coverage.
 
 **Recommendation**: Create parallel integration test suites that run against both backends.
 
-### 4. No Benchmarks
+### 4. No Benchmarks (open)
 The CLAUDE.md mentions `--benches` in clippy flags, but no benchmark tests exist. Performance-sensitive paths (hybrid search, RRF ranking, media processing) would benefit from benchmarks.
 
 ---
 
 ## Summary: Recommended Test Implementation Order
 
-| Phase | Target | Est. Tests | Rationale |
-|-------|--------|------------|-----------|
-| 1 | DB type conversion helpers + hybrid search | 30 | Pure functions, highest risk, no infrastructure needed |
-| 2 | Config enum parsing + validation | 25 | Pure functions, foundational correctness |
-| 3 | Context state machine + manager | 25 | Core workflow control, no DB needed |
-| 4 | Memory tool identity file protection | 15 | Security-critical |
-| 5 | DB integration tests (testcontainers) | 40 | Requires infrastructure setup |
-| 6 | Analytics + estimation learner | 20 | Floating-point correctness |
-| 7 | Routine tools + channel manager | 20 | Business logic validation |
-| 8 | Coverage tooling in CI | — | Ongoing visibility |
-| **Total** | | **~175** | |
+Status re-checked 2026-12-28. Test counts are the original estimates.
+
+| Phase | Target | Est. Tests | Rationale | Status |
+|-------|--------|------------|-----------|--------|
+| 1 | DB type conversion helpers + hybrid search | 30 | Pure functions, highest risk, no infrastructure needed | Partial (7e34fdbb2) |
+| 2 | Config enum parsing + validation | 25 | Pure functions, foundational correctness | Done (7e34fdbb2) |
+| 3 | Context state machine + manager | 25 | Core workflow control, no DB needed | Done (7e34fdbb2) |
+| 4 | Memory tool identity file protection | 15 | Security-critical | Done (7e34fdbb2) |
+| 5 | DB integration tests (testcontainers) | 40 | Requires infrastructure setup | Open |
+| 6 | Analytics + estimation learner | 20 | Floating-point correctness | Done (7e34fdbb2) |
+| 7 | Routine tools + channel manager | 20 | Business logic validation | Partial (manager done, routine open) |
+| 8 | Coverage tooling in CI | — | Ongoing visibility | Open |
+| **Total** | | **~175** | | |

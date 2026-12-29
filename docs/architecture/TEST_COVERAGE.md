@@ -1,17 +1,19 @@
 # Test Coverage Analysis
 
 **Generated**: 2026-02-23
+**Counts refreshed**: 2026-12-28 (re-measured from the source tree)
 
 ## Summary
 
 | Metric | Count |
 |--------|-------|
-| Total Tests | 2,147 |
-| Source Files with Tests | 208 |
+| Total unit test functions | 2,196 |
+| Integration test functions (`tests/`) | 186 |
+| Source Files with Tests | 209 |
 | Test Modules | 23 |
-| Pre-existing Failures | 11 (Windows-specific) |
+| Pre-existing Failures | 11 (Windows-specific, as of 2026-02-24) |
 
-All tests are inline unit tests using Rust's `#[cfg(test)] mod tests {}` convention at the bottom of each source file. Async tests use `#[tokio::test]`. There are no separate test files or directories.
+Unit tests are inline, using the Rust `#[cfg(test)] mod tests {}` convention at the bottom of each source file. Async tests use `#[tokio::test]`. Integration tests live separately in `tests/` (6 files, 186 tests).
 
 ---
 
@@ -37,7 +39,7 @@ All tests are inline unit tests using Rust's `#[cfg(test)] mod tests {}` convent
          / Integration\ (Agent, Worker, Orchestrator: 276 tests)
         /______________\
        /                \
-      /    Unit Tests    \ (Channels, Tools, Safety, LLM, etc.: 1,851 tests)
+      /    Unit Tests    \ (Channels, Tools, Safety, LLM, etc.: 1,900 tests)
      /____________________\
 ```
 
@@ -48,35 +50,35 @@ All tests are inline unit tests using Rust's `#[cfg(test)] mod tests {}` convent
 | Module | Tests | Files | Description |
 |--------|------:|------:|-------------|
 | channels | 477 | 35 | REPL, HTTP, WASM, web gateway, SSE, PID lock, webhooks |
-| tools | 348 | 40 | Built-in tools, WASM tools, MCP, tool registry |
+| tools | 357 | 40 | Built-in tools, WASM tools, MCP, tool registry |
 | agent | 240 | 20 | Agent loop, routing, scheduling, session mgmt, self-repair, heartbeat |
 | media | 150 | 11 | Image, PDF, audio, video, TTS processing |
-| safety | 129 | 11 | Sanitizer, validator, policy, leak detection, ACLs, OAuth |
+| safety | 131 | 11 | Sanitizer, validator, policy, leak detection, ACLs, OAuth |
 | llm | 101 | 13 | Provider trait, failover, cost tracking, 7 backends |
 | (root) | 108 | 7 | Top-level modules (config, error, lib, util) |
-| cli | 89 | 10 | CLI commands, completion, output formatting |
+| cli | 88 | 10 | CLI commands, completion, output formatting |
 | hooks | 63 | 6 | Lifecycle hooks, bundled hooks, webhooks |
 | skills | 61 | 2 | Skill definition and execution |
 | workspace | 60 | 8 | Memory, hybrid search, embeddings |
-| extensions | 89 | 7 | Discovery, install, ClawHub, types |
-| sandbox | 48 | 9 | Docker sandbox, network proxy, error types |
+| extensions | 82 | 7 | Discovery, install, ClawHub, types |
+| sandbox | 52 | 9 | Docker sandbox, network proxy, error types |
 | context | 35 | 3 | Token/time/cost tracking |
 | estimation | 32 | 5 | Job estimation |
 | pairing | 27 | 2 | Device pairing |
 | worker | 23 | 4 | Worker execution loop |
-| secrets | 21 | 4 | Secret storage and retrieval |
+| secrets | 21 | 5 | Secret storage and retrieval |
 | db | 20 | 1 | Database trait and migrations |
 | orchestrator | 13 | 3 | Job orchestration |
-| setup | 10 | 3 | First-run setup |
-| history | 30 | 2 | Analytics structs, store data types |
+| setup | 13 | 3 | First-run setup |
+| history | 37 | 2 | Analytics structs, store data types |
 | evaluation | 5 | 2 | Success evaluation |
-| **Total** | **2,147** | **208** | |
+| **Total** | **2,196** | **209** | |
 
 ---
 
 ## Source-to-Test Mapping
 
-### channels (472 tests, 34 files)
+### channels (477 tests, 35 files)
 
 The largest test module. Covers all input channel implementations and the web gateway.
 
@@ -85,11 +87,13 @@ The largest test module. Covers all input channel implementations and the web ga
 | `src/channels/channel.rs` | Yes |
 | `src/channels/repl.rs` | Yes |
 | `src/channels/http.rs` | Yes |
-| `src/channels/wasm_channel.rs` | Yes |
+| `src/channels/wasm/router.rs` | Yes |
 | `src/channels/webhook_server.rs` | Yes |
 | `src/channels/web/*.rs` | Yes (multiple files) |
+| `src/channels/mod.rs` | **No** |
+| `src/channels/wasm/mod.rs` | **No** |
 
-### tools (348 tests, 40 files)
+### tools (357 tests, 40 files)
 
 Covers the tool trait, registry, and built-in tool implementations.
 
@@ -122,7 +126,7 @@ Covers media processing: image, PDF, audio, video, and TTS.
 |-------------|-----------|
 | `src/media/*.rs` | Yes (11 files) |
 
-### safety (129 tests, 11 files)
+### safety (131 tests, 11 files)
 
 Covers the full safety pipeline: sanitizer, validator, policy, leak detection, OAuth.
 
@@ -142,7 +146,7 @@ Covers the LLM provider trait, failover, and individual backends.
 |-------------|-----------|
 | `src/llm/provider.rs` | Yes |
 | `src/llm/failover.rs` | Yes |
-| `src/llm/mod.rs` | Yes |
+| `src/llm/mod.rs` | **No** |
 
 ### workspace (60 tests, 8 files)
 
@@ -155,11 +159,12 @@ Covers memory, hybrid search, and embeddings.
 
 ### db (20 tests, 1 file)
 
-Covers the `Database` trait. Both backend implementations lack direct tests.
+Covers libSQL type-conversion helpers in `libsql_backend.rs`. The trait (`mod.rs`), the PostgreSQL backend, and the libSQL migrations lack direct tests.
 
 | Source File | Has Tests |
 |-------------|-----------|
-| `src/db/mod.rs` | Yes |
+| `src/db/mod.rs` | **No** |
+| `src/db/libsql_backend.rs` | Yes |
 | `src/db/postgres.rs` | **No** (724 lines) |
 | `src/db/libsql_migrations.rs` | **No** (625 lines) |
 
@@ -169,7 +174,7 @@ Covers the `Database` trait. Both backend implementations lack direct tests.
 |-------------|-----------|
 | `src/hooks/*.rs` | Yes (6 files) |
 
-### cli (89 tests, 10 files)
+### cli (88 tests, 10 files)
 
 | Source File | Has Tests |
 |-------------|-----------|
@@ -187,16 +192,16 @@ Covers the `Database` trait. Both backend implementations lack direct tests.
 | Module | Tests | Files | Notes |
 |--------|------:|------:|-------|
 | skills | 61 | 2 | Skill definition and execution |
-| extensions | 89 | 7 | Discovery, install, ClawHub, types |
-| sandbox | 48 | 9 | Docker sandbox, network proxy, error types |
+| extensions | 82 | 7 | Discovery, install, ClawHub, types |
+| sandbox | 52 | 9 | Docker sandbox, network proxy, error types |
 | context | 35 | 3 | Token/time/cost tracking |
 | estimation | 32 | 5 | Job estimation |
 | pairing | 27 | 2 | Device pairing (7 Windows failures) |
 | worker | 23 | 4 | Worker execution loop |
-| secrets | 21 | 4 | Secret storage |
+| secrets | 21 | 5 | Secret storage |
 | orchestrator | 13 | 3 | Job orchestration |
-| setup | 10 | 3 | First-run setup |
-| history | 30 | 2 | Analytics structs, store data types |
+| setup | 13 | 3 | First-run setup |
+| history | 37 | 2 | Analytics structs, store data types |
 | evaluation | 5 | 2 | Success evaluation |
 
 ---
@@ -305,9 +310,8 @@ From `CLAUDE.md`:
 
 ---
 
-**Document Version**: 1.2
-**Last Updated**: 2026-02-24
-**Maintained By**: Daniel Simon Jr.
+**Document Version**: 1.3
+**Last Updated**: 2026-12-28
 
 
 ## Verification
