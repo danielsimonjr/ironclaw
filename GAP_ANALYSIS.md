@@ -24,7 +24,7 @@ IronClaw also introduces capabilities **not present** in OpenClaw: WASM-sandboxe
 This analysis compares the two codebases across every functional domain by examining:
 - OpenClaw's GitHub repository structure (48 source modules, 2 packages)
 - OpenClaw's README and package.json (50+ production dependencies)
-- IronClaw's source tree (28 public modules, 9 WASM tools, 3 WASM channels)
+- IronClaw's source tree (30 public modules, 9 WASM tools, 3 WASM channels)
 - IronClaw's FEATURE_PARITY.md (existing tracking matrix)
 
 Each gap is classified by severity:
@@ -491,7 +491,7 @@ Web gateway is at near-complete parity. Minor gap in rate limiting for the contr
 
 | Feature | OpenClaw | IronClaw | Gap Severity |
 |---------|----------|----------|--------------|
-| Unit tests | ✅ Vitest | ✅ ~1,840 tests | — |
+| Unit tests | ✅ Vitest | ✅ ~2,196 tests | — |
 | Integration tests | ✅ e2e tests | ✅ 133 journey + 53 integration | — |
 | Docker tests | ✅ | ✅ | — |
 | Live integration tests | ✅ | ❌ | Minor |
@@ -562,7 +562,7 @@ These are capabilities IronClaw has that OpenClaw does not:
 
 | Metric | OpenClaw | IronClaw | Gap |
 |--------|----------|----------|-----|
-| Source modules | 48 directories | 28 public modules | OpenClaw larger (TypeScript is more granular) |
+| Source modules | 48 directories | 30 public modules | OpenClaw larger (TypeScript is more granular) |
 | Messaging channels | 13+ native | 3 native + 3 WASM | -7 channels |
 | CLI commands | ~30 | ~26 | -4 commands |
 | LLM providers | 7+ | 8 | At parity |

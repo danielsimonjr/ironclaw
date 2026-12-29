@@ -400,7 +400,7 @@ cargo build --no-default-features --features libsql
 
 ### Testing
 
-IronClaw has ~1,840 unit tests across ~190 source files, 133 user journey integration tests, and 53 additional integration tests. Tests cover safety layers, agent logic, channel routing, tool execution, configuration parsing, state machine transitions, memory security, search algorithms, and security hardening.
+IronClaw has ~2,196 unit tests across 209 source files, 133 user journey integration tests, and 53 additional integration tests. Tests cover safety layers, agent logic, channel routing, tool execution, configuration parsing, state machine transitions, memory security, search algorithms, and security hardening.
 
 ```bash
 # Run all tests (default features)

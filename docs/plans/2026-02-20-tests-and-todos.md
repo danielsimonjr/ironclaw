@@ -2,6 +2,10 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
+> **Status 2026-12-28:** Tasks 1–9 and 11–13 are complete. Task 10 is partially
+> complete. Still open: tests for `src/cli/gateway.rs`, `src/cli/hooks.rs`,
+> `src/cli/cron.rs`, `src/tools/builtin/routine.rs` and `src/llm/mod.rs`.
+
 **Goal:** Add unit tests to ~25 untested files and implement 3 feasible TODOs.
 
 **Architecture:** Pure unit tests using existing test patterns (`mod tests` blocks, `#[tokio::test]` for async). Test constructors, builders, serialization, error paths. TODO implementations are isolated changes.
@@ -10,7 +14,7 @@
 
 ---
 
-### Task 1: TODO — Convert OAuth nonce comment
+### ~~Task 1: TODO — Convert OAuth nonce comment~~ (done, e991c282d)
 
 **Files:**
 - Modify: `src/channels/wasm/router.rs:431`
@@ -32,7 +36,7 @@ git commit -m "docs: clarify OAuth nonce design decision in WASM router"
 
 ---
 
-### Task 2: Tests — `src/estimation/mod.rs`
+### ~~Task 2: Tests — `src/estimation/mod.rs`~~ (done, 0e9b5d386)
 
 **Files:**
 - Modify: `src/estimation/mod.rs` (add `mod tests` block)
@@ -94,7 +98,7 @@ git commit -m "test: add unit tests for Estimator"
 
 ---
 
-### Task 3: Tests — `src/llm/provider.rs`
+### ~~Task 3: Tests — `src/llm/provider.rs`~~ (done, 0e9b5d386)
 
 **Files:**
 - Modify: `src/llm/provider.rs` (add `mod tests` block)
@@ -192,7 +196,7 @@ git commit -m "test: add unit tests for LLM provider types"
 
 ---
 
-### Task 4: Tests — `src/channels/channel.rs`
+### ~~Task 4: Tests — `src/channels/channel.rs`~~ (done, 0e9b5d386)
 
 **Files:**
 - Modify: `src/channels/channel.rs` (add `mod tests` block)
@@ -267,7 +271,7 @@ git commit -m "test: add unit tests for Channel types"
 
 ---
 
-### Task 5: Tests — `src/media/transcription.rs`
+### ~~Task 5: Tests — `src/media/transcription.rs`~~ (done, 0e9b5d386)
 
 **Files:**
 - Modify: `src/media/transcription.rs` (add `mod tests` block)
@@ -329,7 +333,7 @@ git commit -m "test: add unit tests for transcription types"
 
 ---
 
-### Task 6: Tests — `src/media/vision.rs`
+### ~~Task 6: Tests — `src/media/vision.rs`~~ (done, 0e9b5d386)
 
 **Files:**
 - Modify: `src/media/vision.rs` (add `mod tests` block)
@@ -425,7 +429,7 @@ git commit -m "test: add unit tests for vision types"
 
 ---
 
-### Task 7: Tests — `src/channels/wasm/error.rs`
+### ~~Task 7: Tests — `src/channels/wasm/error.rs`~~ (done, 0e9b5d386)
 
 **Files:**
 - Modify: `src/channels/wasm/error.rs` (add `mod tests` block)
@@ -488,7 +492,7 @@ git commit -m "test: add unit tests for WASM channel errors"
 
 ---
 
-### Task 8: Tests — `src/sandbox/mod.rs`
+### ~~Task 8: Tests — `src/sandbox/mod.rs`~~ (done, 75abc3b94)
 
 **Files:**
 - Modify: `src/sandbox/mod.rs` — read first to find testable constructors
@@ -510,7 +514,7 @@ git commit -m "test: add unit tests for sandbox config"
 
 ---
 
-### Task 9: Tests — `src/channels/manager.rs`
+### ~~Task 9: Tests — `src/channels/manager.rs`~~ (done, 75abc3b94)
 
 **Files:**
 - Modify: `src/channels/manager.rs`
@@ -535,20 +539,20 @@ git commit -m "test: add unit tests for ChannelManager"
 ### Task 10: Tests — remaining pure/async files
 
 Batch the remaining files (~15) into groups of 3-4, testing constructors, serialization, error Display, and config defaults for each:
-- `src/channels/webhook_server.rs`
-- `src/media/edge_tts.rs` (already has tests but verify TODO impl)
-- `src/tools/wasm/mod.rs`
-- `src/cli/doctor.rs` (test Check construction if made pub(crate))
-- `src/cli/gateway.rs`, `src/cli/hooks.rs`, `src/cli/cron.rs`
-- `src/tools/builtin/routine.rs` (test parameters_schema output)
-- `src/channels/web/mod.rs` (test config parsing)
-- `src/llm/mod.rs` (test provider helper construction)
+- ~~`src/channels/webhook_server.rs`~~ (done, 10479b7c9)
+- ~~`src/media/edge_tts.rs` (already has tests but verify TODO impl)~~ (done, 0e9b5d386)
+- ~~`src/tools/wasm/mod.rs`~~ (done, 75abc3b94)
+- ~~`src/cli/doctor.rs` (test Check construction if made pub(crate))~~ (done, 75abc3b94)
+- `src/cli/gateway.rs`, `src/cli/hooks.rs`, `src/cli/cron.rs` — still untested (open)
+- `src/tools/builtin/routine.rs` (test parameters_schema output) — still untested (open)
+- ~~`src/channels/web/mod.rs` (test config parsing)~~ (done, 75abc3b94)
+- `src/llm/mod.rs` (test provider helper construction) — still untested (open)
 
 Each sub-batch: write tests, run, commit.
 
 ---
 
-### Task 11: TODO — WIT description/schema extraction
+### ~~Task 11: TODO — WIT description/schema extraction~~ (done, 0e9b5d386)
 
 **Files:**
 - Modify: `src/tools/wasm/runtime.rs:253-276`
@@ -574,7 +578,7 @@ git commit -m "feat: extract tool description and schema from WASM component typ
 
 ---
 
-### Task 12: TODO — Edge TTS WebSocket (if tokio-tungstenite available)
+### ~~Task 12: TODO — Edge TTS WebSocket (if tokio-tungstenite available)~~ (done, 0e9b5d386)
 
 **Files:**
 - Modify: `src/media/edge_tts.rs`
@@ -600,7 +604,7 @@ git commit -m "feat: implement Edge TTS WebSocket audio synthesis"
 
 ---
 
-### Task 13: Final — commit unwrap fixes, run full test suite
+### ~~Task 13: Final — commit unwrap fixes, run full test suite~~ (done, e532f5952)
 
 **Step 1: Commit the unwrap fixes from earlier**
 

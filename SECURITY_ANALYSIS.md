@@ -1,14 +1,14 @@
 # IronClaw Security Analysis
 
 **Date:** 2026-02-17
-**Last Updated:** 2026-02-17
+**Last Updated:** 2026-12-28 (status counts re-measured against the findings tables and the code)
 **Scope:** Full codebase security review covering safety layer, cryptography, authentication, tool execution, web gateway, database, and sandbox isolation.
 
 ---
 
 ## Executive Summary
 
-IronClaw demonstrates strong security engineering with defense-in-depth architecture: multi-layer safety (sanitizer → validator → policy), parameterized queries across both database backends, container hardening with dropped capabilities, and constant-time token comparison. The initial analysis identified **28 actionable findings** across 8 categories, of which **17 have been remediated** (all 9 High-severity and 8 Medium-severity findings), reducing the overall risk from Medium-High to **Low-Medium**.
+IronClaw demonstrates strong security engineering with defense-in-depth architecture: multi-layer safety (sanitizer → validator → policy), parameterized queries across both database backends, container hardening with dropped capabilities, and constant-time token comparison. The analysis identified **49 findings** across 8 categories (9 High, 26 Medium, 14 Low). Of these, **19 are remediated** (18 fixed, 1 mitigated): 8 of 9 High, 10 of 26 Medium, and 1 of 14 Low. **30 findings remain open**, including one High (S-12, injection-check disable toggle). Counts re-measured from the findings tables on 2026-12-28.
 
 ---
 
@@ -243,7 +243,7 @@ IronClaw demonstrates strong security engineering with defense-in-depth architec
 
 ## Priority Recommendations
 
-### Immediate (High Severity) — All Remediated
+### Immediate (High Severity) — 5 of 6 Remediated
 
 1. ~~**Fix SSE auth token URL decoding** (A-1)~~ — **DONE**: URL-decode via `urlencoding::decode()` before comparison
 2. ~~**Protect OAuth tokens** (C-1, C-2, C-3)~~ — **DONE**: `SecretString` for all sensitive fields, custom `Debug`, `Serialize` removed from `OAuthTokens`
@@ -252,7 +252,7 @@ IronClaw demonstrates strong security engineering with defense-in-depth architec
 5. ~~**Add approval check to WASM tool_invoke** (T-1)~~ — **DONE**: Approval-required tools blocked in `check_tool_invoke_allowed()`
 6. **Disable injection check toggle without confirmation** (S-12): Require explicit confirmation or startup flag to disable injection checking — Open
 
-### Short-Term (Medium Severity) — 8 of 11 Remediated
+### Short-Term (Medium Severity) — 5 of 11 Remediated
 
 7. ~~**Add URL percent-encoding detection** to leak detector (S-4)~~ — **DONE**
 8. ~~**Add entity encoding detection** to sanitizer (S-1)~~ — **DONE**: `decode_html_entities()` in normalization pipeline
@@ -266,7 +266,7 @@ IronClaw demonstrates strong security engineering with defense-in-depth architec
 16. ~~**Add path traversal variant detection** to policy (S-10)~~ — **DONE**: URL-encoded, double-encoded, and backslash variants
 17. **Document orchestrator port 50051** security requirements (X-2) — Open
 
-### Long-Term (Low Severity / Hardening) — 3 of 11 Remediated
+### Long-Term (Low Severity / Hardening) — 2 of 11 Remediated
 
 18. Add centralized audit logging across all safety components (S-13) — Open
 19. Implement circuit breaker / exponential backoff for repeated safety failures (S-14) — Open
@@ -286,17 +286,21 @@ IronClaw demonstrates strong security engineering with defense-in-depth architec
 
 ### After Remediation
 
+Counts re-measured from the findings tables on 2026-12-28. "Open" counts every
+finding whose status is not FIXED, including the 12 rows that carry no status
+cell.
+
 | Category | High (open) | Medium (open) | Low (open) | Overall |
 |----------|-------------|---------------|------------|---------|
-| Safety Layer | 1 → 0 | 5 → 1 | 3 → 3 | **Low** |
+| Safety Layer | 1 → 1 | 9 → 4 | 5 → 5 | **Medium** |
 | Cryptography | 3 → 0 | 2 → 1 | 1 → 0 | **Low** |
 | Authentication | 3 → 0 | 4 → 2 | 1 → 1 | **Low-Medium** |
-| Tool Execution | 1 → 0 | 3 → 3 | 2 → 2 | **Medium** |
+| Tool Execution | 1 → 0 | 4 → 4 | 2 → 2 | **Medium** |
 | Web Gateway | 0 | 3 → 3 | 2 → 2 | **Medium** |
 | Database | 0 | 0 | 1 → 1 | **Low** |
 | Sandbox | 1 → 0 | 2 → 2 | 1 → 1 | **Low-Medium** |
 | Log Redaction | 0 | 2 → 0 | 1 → 1 | **Low** |
-| **Total** | **9 → 0** | **21 → 12** | **12 → 11** | **Low-Medium** |
+| **Total** | **9 → 1** | **26 → 16** | **14 → 13** | **Medium** |
 
 ---
 
@@ -304,7 +308,8 @@ IronClaw demonstrates strong security engineering with defense-in-depth architec
 
 IronClaw's security architecture is fundamentally sound — the defense-in-depth design, consistent use of parameterized queries, proper container hardening, and constant-time token comparison demonstrate mature security engineering.
 
-All **9 High-severity** findings have been remediated:
+**8 of 9 High-severity** findings are remediated. The ninth, S-12 (disabling
+injection checking needs no confirmation), is open. Remediated highlights:
 
 1. **OAuth token handling** — `SecretString` for all sensitive fields, custom `Debug` that redacts, `Serialize` removed from `OAuthTokens`
 2. **Elevated mode session binding** — now bound to specific session IDs with duration clamped to [60s, 8h]
@@ -312,6 +317,13 @@ All **9 High-severity** findings have been remediated:
 4. **WASM tool_invoke approval bypass** — approval-required tools blocked from WASM invocation
 5. **SSE auth token URL decoding** — tokens properly decoded before constant-time comparison
 
-Additionally, **8 Medium-severity** and **3 Low-severity** findings were addressed, including URL percent-encoding detection in the leak detector, HTML entity decoding in the sanitizer, orchestrator token TTL, `OsRng` for all security tokens, path traversal variant detection, SHA384/SHA512 detection, case-insensitive header scanning, and expanded log redaction patterns.
+Additionally, **9 Medium-severity** findings are fixed (1 more mitigated) and
+**1 Low-severity** finding is fixed, including URL percent-encoding detection in
+the leak detector, HTML entity decoding in the sanitizer, orchestrator token TTL,
+`OsRng` for all security tokens, path traversal variant detection, SHA384/SHA512
+detection, case-insensitive header scanning, and expanded log redaction patterns.
 
-Remaining open items are primarily in the **Web Gateway** (CSP, CSRF, cookie-based auth) and **Tool Execution** (shell pattern detection, MCP trust model) categories, which represent defense-in-depth hardening rather than exploitable vulnerabilities.
+Remaining open items are primarily in the **Safety Layer** (S-8, S-9, S-12–S-15),
+**Tool Execution** (shell pattern detection, MCP trust model), and **Web Gateway**
+(CSP, CSRF, cookie-based auth, rate limiting) categories, which represent
+defense-in-depth hardening rather than exploitable vulnerabilities.
