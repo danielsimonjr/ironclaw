@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0](https://github.com/danielsimonjr/ironclaw/compare/v0.2.0...v0.3.0) - 2026-12-30
+
+### Other
+
+- archive completed plans and refresh docs (Dec 28 sweep) ([#70](https://github.com/danielsimonjr/ironclaw/pull/70))
+- *(deps)* bump wasmtime from 36.0.14 to 36.0.19 ([#68](https://github.com/danielsimonjr/ironclaw/pull/68))
+
 ## [0.2.0](https://github.com/danielsimonjr/ironclaw/compare/v0.1.26...v0.2.0) - 2026-10-22
 
 ### Fixed
